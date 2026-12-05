@@ -50,7 +50,12 @@ Controls:
 
 Show your hand clearly to the camera during the "Show your move!" window. Keep your hand steady and well lit for the best detection.
 
-If the game reports "No valid move", hold the gesture steady and fully inside the frame for the whole 1-second window — a half-seen hand does not register a vote.
+## Troubleshooting
+
+- `No valid move` — hold the gesture steady and fully inside the frame for the whole 1-second "Show your move!" window. A half-seen or moving hand does not register a vote.
+- The window closes as soon as it opens — the game reads camera `0` (`cv2.VideoCapture(0)`). If the camera can't be read because another app is using the webcam, or no camera is available, the main loop ends and the game exits. Close other camera apps and try again.
+- Hand not detected — MediaPipe tracks one hand at a time. Keep a single hand fully in frame, steady and well lit.
+- Wrong gesture — the thumb check flips between left and right hands, so either hand works. For Paper, spread all five digits; for Rock, fold them all in; for Scissors, only index and middle out.
 
 ## Project structure
 
