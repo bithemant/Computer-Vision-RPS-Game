@@ -23,6 +23,20 @@ The game opens your webcam, tracks your hand with MediaPipe, and reads your Rock
 - **A round:** press `s` and a 3-second countdown runs, then a 1-second "Show your move!" window opens. Every frame in that window votes for the gesture it sees, and the most-voted gesture is your move (a 30-frame buffer, about 1 second at 30 FPS). If no gesture was recognised, the round ends with "No valid move" and no point is given.
 - **Scoring:** the computer picks its move at random and the winner follows the usual rules. Scores are shown as You vs Hemant on the dashboard card at the right of the video feed, along with the round number, both moves, the last result and who is leading.
 
+## What you see on screen
+
+The video feed is mirrored, so the hand on screen moves the way you expect, with the tracked hand's landmarks and connections drawn over it. Before a round, the top-left of the feed reads "Press 's' to Start Round". Once a round starts it shows a "Get Ready: 3, 2, 1" countdown, then "Show your move!" while the gesture is being read.
+
+The dashboard card on the right of the feed shows:
+
+- **GAME DASHBOARD** — the card title
+- **Round** — the current round number
+- **You / Hemant** — the running scores
+- **Status line** — "You're Leading!", "Hemant is Winning!" or "It's a Tie!", depending on the scores
+- **Your Move / Hemant's Move** — the gestures played in the last round
+- **Result** — "You Win!", "Hemant Wins!", "Tie" or "No valid move"
+- **Controls hint** — "Press 's' to start, 'q' to quit" at the bottom of the card
+
 ## Tech stack
 
 - Python
