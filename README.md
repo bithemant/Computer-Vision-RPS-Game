@@ -21,7 +21,14 @@ The game opens your webcam, tracks your hand with MediaPipe, and reads your Rock
 - **Hand tracking:** MediaPipe Hands follows one hand at a time (detection and tracking confidence 0.6) and draws its landmarks on the mirrored video feed.
 - **Reading a gesture:** a finger counts as open when its fingertip sits above its middle joint; the thumb is judged by its sideways position, which flips between left and right hands. Rock is a closed fist, Paper is all five digits open, Scissors is index and middle open with the rest closed — any other pose counts as no gesture.
 - **A round:** press `s` and a 3-second countdown runs, then a 1-second "Show your move!" window opens. Every frame in that window votes for the gesture it sees, and the most-voted gesture is your move (a 30-frame buffer, about 1 second at 30 FPS). If no gesture was recognised, the round ends with "No valid move" and no point is given.
-- **Scoring:** the computer picks its move at random and the winner follows the usual rules. Scores are shown as You vs Hemant on the dashboard card at the right of the video feed, along with the round number, both moves, the last result and who is leading.
+- **Scoring:** the computer picks its move at random; the win rules, ties and 'No valid move' are covered in [Scoring](#scoring) below. Scores are shown as You vs Hemant on the dashboard card at the right of the video feed, along with the round number, both moves, the last result and who is leading.
+
+## Scoring
+
+- **Win rules:** Rock beats Scissors, Scissors beats Paper, Paper beats Rock. The computer picks its move at random.
+- **Tie:** both played the same move — no point for either side.
+- **No valid move:** if no gesture was recognised during the 1-second capture window, the round ends with "No valid move" and no point is given, but the round number still advances.
+- **Running totals:** scores carry across rounds for the whole session. There is no reset key — to start a fresh match, quit with `q` and run the game again.
 
 ## What you see on screen
 
