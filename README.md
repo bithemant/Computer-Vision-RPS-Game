@@ -23,6 +23,18 @@ The game opens your webcam, tracks your hand with MediaPipe, and reads your Rock
 - **A round:** press `s` and a 3-second countdown runs, then a 1-second "Show your move!" window opens. Every frame in that window votes for the gesture it sees, and the most-voted gesture is your move (a 30-frame buffer, about 1 second at 30 FPS). If no gesture was recognised, the round ends with "No valid move" and no point is given.
 - **Scoring:** the computer picks its move at random; the win rules, ties and 'No valid move' are covered in [Scoring](#scoring) below. Scores are shown as You vs Hemant on the dashboard card at the right of the video feed, along with the round number, both moves, the last result and who is leading.
 
+## Gestures
+
+Each gesture is recognised from the exact open/closed pattern of your five digits. A finger counts as open when its fingertip sits above its middle joint; the thumb counts as open by its sideways position (which flips between left and right hands).
+
+| Gesture | Thumb | Index | Middle | Ring | Pinky |
+| ------- | ----- | ----- | ------ | ---- | ----- |
+| Rock | closed | closed | closed | closed | closed |
+| Paper | open | open | open | open | open |
+| Scissors | closed | open | open | closed | closed |
+
+Any other combination is not a gesture — the frame casts no vote, and if no gesture is recognised during the capture window the round ends with "No valid move".
+
 ## Scoring
 
 - **Win rules:** Rock beats Scissors, Scissors beats Paper, Paper beats Rock. The computer picks its move at random.
