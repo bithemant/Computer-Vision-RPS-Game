@@ -83,12 +83,31 @@ Controls:
 
 Show your hand clearly to the camera during the "Show your move!" window. Keep your hand steady and well lit for the best detection.
 
+## Configuration
+
+Everything tunable lives in `stonepapergame.py` — there is no separate config file:
+
+- **Camera:** the game reads camera `0` (`cv2.VideoCapture(0)`). Change the `0` to another index if you have more than one camera.
+- **Resolution:** `1280×720`, set with `cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)` and `cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)`. Lower it if the video lags.
+- **Detection confidence:** MediaPipe is created with `min_detection_confidence=0.6` and `min_tracking_confidence=0.6`. Raise them if the hand flickers in and out; lower them if the hand is missed in poor light.
+- **Model complexity:** `model_complexity=1` (the full hand model). Set it to `0` for a lighter model on a slower machine.
+- **Vote buffer:** `gesture_buffer = deque(maxlen=30)` holds about 1 second of votes at 30 FPS. A larger buffer makes the result steadier against flicker; a smaller one reacts faster but lets a few misread frames count for more.
+- **Round timing:** the countdown is 3 seconds and the capture window is 1 second (`3.0 <= elapsed < 4.0` in the round flow). Both live in the round-flow section of the code.
+
 ## Troubleshooting
 
 - `No valid move` — hold the gesture steady and fully inside the frame for the whole 1-second "Show your move!" window. A half-seen or moving hand does not register a vote.
 - The window closes as soon as it opens — the game reads camera `0` (`cv2.VideoCapture(0)`). If the camera can't be read because another app is using the webcam, or no camera is available, the main loop ends and the game exits. Close other camera apps and try again.
 - Hand not detected — MediaPipe tracks one hand at a time. Keep a single hand fully in frame, steady and well lit.
 - Wrong gesture — the thumb check flips between left and right hands, so either hand works. For Paper, spread all five digits; for Rock, fold them all in; for Scissors, only index and middle out.
+
+## Known limitations
+
+- **One hand at a time** — MediaPipe is created with `max_num_hands=1`, so a second hand in frame is ignored.
+- **Camera 0 only** — there is no camera picker; see Configuration above to point it at another camera.
+- **No score reset** — scores run for the whole session; to start a fresh match, quit with `q` and run the game again.
+- **A round can't be restarted** — pressing `s` while a round is running does nothing; wait for the round to finish.
+- **Webcam required** — the game reads a live camera feed and can't play from a video file.
 
 ## Project structure
 
