@@ -113,7 +113,7 @@ while True:
         elapsed = time.time() - t0
         if elapsed < 3.0:
             # Countdown
-            cv2.putText(frame, f"Get Ready: {int(3 - elapsed)}", (40, 80),
+            cv2.putText(frame, f"Get Ready: {3 - int(elapsed)}", (40, 80),
                         cv2.FONT_HERSHEY_SIMPLEX, 2, (0, 0, 255), 4)
         elif elapsed < 4.0:
             # Capture window indicator
