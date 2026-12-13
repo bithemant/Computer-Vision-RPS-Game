@@ -76,6 +76,11 @@ def decide_winner(user, bot):
 
 # ── Camera ────────────────────────────────────────────────────────────────────
 cap = cv2.VideoCapture(0)
+if not cap.isOpened():
+    raise SystemExit(
+        "Could not open camera 0. Close other apps using the webcam, "
+        "check camera permissions, and try again."
+    )
 cap.set(cv2.CAP_PROP_FRAME_WIDTH,  1280)
 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
 
@@ -192,4 +197,5 @@ while True:
         break
 
 cap.release()
+hands.close()
 cv2.destroyAllWindows()
