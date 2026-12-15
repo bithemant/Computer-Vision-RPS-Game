@@ -35,6 +35,12 @@ Each gesture is recognised from the exact open/closed pattern of your five digit
 
 Any other combination is not a gesture — the frame casts no vote, and if no gesture is recognised during the capture window the round ends with "No valid move".
 
+## Tips for reliable detection
+
+- **Keep your hand upright, fingers pointing up.** A finger only counts as open when its fingertip is above its middle joint in the image, so a hand turned sideways or pointing down can read as closed fingers even when they are spread.
+- **Commit to one gesture for the whole capture window.** Every recognised frame votes and the most-voted gesture wins, so switching gestures halfway through the 1-second window leaves your first gesture with votes that the second one may not outnumber.
+- **Spread or fold the thumb deliberately.** The thumb is judged by its sideways position, not by height: tuck it across your palm for Rock and Scissors, and stick it out to the side for Paper.
+
 ## Scoring
 
 - **Win rules:** Rock beats Scissors, Scissors beats Paper, Paper beats Rock. The computer picks its move at random.
