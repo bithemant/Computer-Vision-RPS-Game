@@ -84,8 +84,8 @@ python stonepapergame.py
 
 Controls:
 
-- `s` — start a round
-- `q` — quit
+- `s` — start a round (uppercase `S` works too, e.g. with Caps Lock on)
+- `q` — quit (uppercase `Q` works too)
 
 Show your hand clearly to the camera during the "Show your move!" window. Keep your hand steady and well lit for the best detection.
 

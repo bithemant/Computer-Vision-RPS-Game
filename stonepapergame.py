@@ -188,12 +188,12 @@ while True:
     cv2.imshow("Rock Paper Scissors", frame)
 
     key = cv2.waitKey(1) & 0xFF
-    if key == ord('s') and not game_start:
+    if key in (ord('s'), ord('S')) and not game_start:
         game_start = True
         t0 = time.time()
         user_move, bot_move, result_text = "None", "None", ""
         gesture_buffer.clear()
-    elif key == ord('q'):
+    elif key in (ord('q'), ord('Q')):
         break
 
 cap.release()
