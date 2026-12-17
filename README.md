@@ -48,6 +48,22 @@ Any other combination is not a gesture — the frame casts no vote, and if no ge
 - **No valid move:** if no gesture was recognised during the 1-second capture window, the round ends with "No valid move" and no point is given, but the round number still advances.
 - **Running totals:** scores carry across rounds for the whole session. There is no reset key — to start a fresh match, quit with `q` and run the game again.
 
+## Round timeline
+
+One round takes about 4 seconds from the keypress:
+
+| Time | What happens |
+| ---- | ------------ |
+| `0s` | You press `s`. The previous moves and result clear from the dashboard and the vote buffer empties. |
+| `0–3s` | "Get Ready: 3, 2, 1" countdown. Gestures shown now are not counted — get your hand into position. |
+| `3–4s` | "Show your move!" capture window. Every frame where a gesture is recognised casts one vote for it. |
+| `4s` | The most-voted gesture becomes your move, the computer's move is drawn at random, the winner is decided and the round number advances. |
+
+Two details worth knowing:
+
+- The computer's move is drawn and shown on the dashboard even when your round ends with "No valid move" — it just doesn't score a point for either side.
+- Pressing `q` quits at any point, including mid-countdown or mid-capture; the camera is released and the window closes. The unfinished round is not scored.
+
 ## What you see on screen
 
 The video feed is mirrored, so the hand on screen moves the way you expect, with the tracked hand's landmarks and connections drawn over it. Before a round, the top-left of the feed reads "Press 's' to Start Round". Once a round starts it shows a "Get Ready: 3, 2, 1" countdown, then "Show your move!" while the gesture is being read.
