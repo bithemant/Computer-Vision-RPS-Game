@@ -131,6 +131,16 @@ Everything tunable lives in `stonepapergame.py` — there is no separate config 
 - **A round can't be restarted** — pressing `s` while a round is running does nothing; wait for the round to finish.
 - **Webcam required** — the game reads a live camera feed and can't play from a video file.
 
+## Code map
+
+`stonepapergame.py` is a single script, organised top to bottom:
+
+- **MediaPipe setup** — creates the `Hands` tracker (one hand, full model) and the landmark drawing utility.
+- **`classify_gesture(landmarks, handed_label)`** — turns one hand's 21 landmarks into `"Rock"`, `"Paper"`, `"Scissors"` or `None`. Finger tests compare each fingertip landmark (8, 12, 16, 20) against its middle joint (6, 10, 14, 18); the thumb test compares landmarks 4 and 3 sideways, flipping direction for left vs right hands.
+- **`decide_winner(user, bot)`** — returns `"Tie"`, `"You Win!"` or `"Hemant Wins!"` from the two moves.
+- **Main loop** — reads a frame, mirrors it, converts BGR to RGB for MediaPipe, draws the landmarks, collects gesture votes during the capture window, runs the countdown/capture/scoring flow, draws the dashboard card, then polls the keyboard with `cv2.waitKey(1)` for `s`/`S` and `q`/`Q`.
+- **Cleanup** — on quit, the camera is released, MediaPipe is closed and the OpenCV windows are destroyed.
+
 ## Project structure
 
 ```
