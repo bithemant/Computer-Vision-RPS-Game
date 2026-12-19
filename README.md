@@ -64,6 +64,10 @@ Two details worth knowing:
 - The computer's move is drawn and shown on the dashboard even when your round ends with "No valid move" — it just doesn't score a point for either side.
 - Pressing `q` quits at any point, including mid-countdown or mid-capture; the camera is released and the window closes. The unfinished round is not scored.
 
+## How the vote is counted
+
+During the 1-second capture window, only frames where a gesture is recognised cast a vote — a frame with no hand, or a hand in a pose that is not Rock, Paper or Scissors, adds nothing, so the winner is the most common gesture among recognised frames, not among all frames. Votes go into a buffer that holds the last 30 recognised gestures: on a camera running faster than about 30 FPS, votes from the start of the window roll out of the buffer as newer ones arrive, so the gesture you hold at the end of the window counts for more than one you showed only at the start. If two gestures tie on votes, the one that was recognised first in the buffer wins the round.
+
 ## What you see on screen
 
 The video feed is mirrored, so the hand on screen moves the way you expect, with the tracked hand's landmarks and connections drawn over it. Before a round, the top-left of the feed reads "Press 's' to Start Round". Once a round starts it shows a "Get Ready: 3, 2, 1" countdown, then "Show your move!" while the gesture is being read.
