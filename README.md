@@ -124,6 +124,7 @@ Everything tunable lives in `stonepapergame.py` — there is no separate config 
 
 - `No valid move` — hold the gesture steady and fully inside the frame for the whole 1-second "Show your move!" window. A half-seen or moving hand does not register a vote.
 - `Could not open camera 0` — the game reads camera `0` (`cv2.VideoCapture(0)`) and exits with this message if the webcam can't be opened, for example because another app is using it, no camera is available, or camera permission was denied. Close other camera apps, check camera permissions, and try again.
+- Camera feed drops mid-game — if a frame can't be read (`cap.read()` fails, for example the webcam is unplugged or taken over by another app), the main loop ends and the game exits without an on-screen message. Scores are kept only in memory, so they are lost; reconnect the camera and run the game again to start a fresh match.
 - Hand not detected — MediaPipe tracks one hand at a time. Keep a single hand fully in frame, steady and well lit.
 - Wrong gesture — the thumb check flips between left and right hands, so either hand works. For Paper, spread all five digits; for Rock, fold them all in; for Scissors, only index and middle out.
 
