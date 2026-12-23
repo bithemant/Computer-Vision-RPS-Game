@@ -42,8 +42,11 @@ def classify_gesture(landmarks, handed_label):
     #  - Left hand  thumb points to the RIGHT when open (tip.x > ip.x)
     if handed_label == "Right":
         thumb_open = landmarks[4].x < landmarks[3].x
-    else:  # "Left"
+    elif handed_label == "Left":
         thumb_open = landmarks[4].x > landmarks[3].x
+    else:
+        # Unknown handedness: the thumb test would be a guess, so cast no vote.
+        return None
 
     index_open  = finger_open(8, 6)
     middle_open = finger_open(12, 10)
