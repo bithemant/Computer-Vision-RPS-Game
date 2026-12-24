@@ -100,10 +100,15 @@ while True:
     results = hands.process(rgb)
 
     if results.multi_hand_landmarks:
-        # zip with handedness to keep alignment
-        for hand_lms, handed in zip(results.multi_hand_landmarks, results.multi_handedness):
+        # Handedness can be missing for a frame even when landmarks are
+        # present; pair by index and skip voting for those hands instead
+        # of crashing on a None multi_handedness.
+        handedness = results.multi_handedness or []
+        for i, hand_lms in enumerate(results.multi_hand_landmarks):
             mp_draw.draw_landmarks(frame, hand_lms, mp_hands.HAND_CONNECTIONS)
-            label = handed.classification[0].label  # 'Left' or 'Right'
+            if i >= len(handedness):
+                continue
+            label = handedness[i].classification[0].label  # 'Left' or 'Right'
 
             # During the "capture window" (3s..4s), collect votes
             if game_start:
