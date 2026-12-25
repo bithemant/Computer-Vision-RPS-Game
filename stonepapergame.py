@@ -106,7 +106,7 @@ while True:
         handedness = results.multi_handedness or []
         for i, hand_lms in enumerate(results.multi_hand_landmarks):
             mp_draw.draw_landmarks(frame, hand_lms, mp_hands.HAND_CONNECTIONS)
-            if i >= len(handedness):
+            if i >= len(handedness) or not handedness[i].classification:
                 continue
             label = handedness[i].classification[0].label  # 'Left' or 'Right'
 

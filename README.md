@@ -33,7 +33,7 @@ Each gesture is recognised from the exact open/closed pattern of your five digit
 | Paper | open | open | open | open | open |
 | Scissors | closed | open | open | closed | closed |
 
-Any other combination is not a gesture — the frame casts no vote, and if no gesture is recognised during the capture window the round ends with "No valid move". The same applies if MediaPipe reports a handedness other than "Left" or "Right": without knowing which hand it is, the thumb test would be a guess, so that frame casts no vote either. If MediaPipe returns landmarks without any handedness for a frame, the landmarks are still drawn but that frame casts no vote, rather than the game crashing.
+Any other combination is not a gesture — the frame casts no vote, and if no gesture is recognised during the capture window the round ends with "No valid move". The same applies if MediaPipe reports a handedness other than "Left" or "Right": without knowing which hand it is, the thumb test would be a guess, so that frame casts no vote either. If MediaPipe returns landmarks without any handedness for a frame — or with an empty handedness classification — the landmarks are still drawn but that frame casts no vote, rather than the game crashing.
 
 ## Tips for reliable detection
 
