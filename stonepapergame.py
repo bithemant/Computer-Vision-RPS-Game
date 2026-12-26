@@ -87,123 +87,124 @@ if not cap.isOpened():
 cap.set(cv2.CAP_PROP_FRAME_WIDTH,  1280)
 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
 
-while True:
-    ok, frame = cap.read()
-    if not ok:
-        break
+try:
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
 
-    frame = cv2.flip(frame, 1)
-    h, w, _ = frame.shape
+        frame = cv2.flip(frame, 1)
+        h, w, _ = frame.shape
 
-    # ── Hand tracking ─────────────────────────────────────────────────────────
-    rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-    results = hands.process(rgb)
+        # ── Hand tracking ─────────────────────────────────────────────────────────
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        results = hands.process(rgb)
 
-    if results.multi_hand_landmarks:
-        # Handedness can be missing for a frame even when landmarks are
-        # present; pair by index and skip voting for those hands instead
-        # of crashing on a None multi_handedness.
-        handedness = results.multi_handedness or []
-        for i, hand_lms in enumerate(results.multi_hand_landmarks):
-            mp_draw.draw_landmarks(frame, hand_lms, mp_hands.HAND_CONNECTIONS)
-            if i >= len(handedness) or not handedness[i].classification:
-                continue
-            label = handedness[i].classification[0].label  # 'Left' or 'Right'
+        if results.multi_hand_landmarks:
+            # Handedness can be missing for a frame even when landmarks are
+            # present; pair by index and skip voting for those hands instead
+            # of crashing on a None multi_handedness.
+            handedness = results.multi_handedness or []
+            for i, hand_lms in enumerate(results.multi_hand_landmarks):
+                mp_draw.draw_landmarks(frame, hand_lms, mp_hands.HAND_CONNECTIONS)
+                if i >= len(handedness) or not handedness[i].classification:
+                    continue
+                label = handedness[i].classification[0].label  # 'Left' or 'Right'
 
-            # During the "capture window" (3s..4s), collect votes
-            if game_start:
-                elapsed = time.time() - t0
-                if 3.0 <= elapsed < 4.0:
-                    g = classify_gesture(hand_lms.landmark, label)
-                    if g:
-                        gesture_buffer.append(g)
+                # During the "capture window" (3s..4s), collect votes
+                if game_start:
+                    elapsed = time.time() - t0
+                    if 3.0 <= elapsed < 4.0:
+                        g = classify_gesture(hand_lms.landmark, label)
+                        if g:
+                            gesture_buffer.append(g)
 
-    # ── Round flow: press 's' → countdown 3s → 1s capture → score ─────────────
-    if not game_start:
-        cv2.putText(frame, "Press 's' to Start Round", (40, 80),
-                    cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 255, 255), 3)
-    else:
-        elapsed = time.time() - t0
-        if elapsed < 3.0:
-            # Countdown
-            cv2.putText(frame, f"Get Ready: {3 - int(elapsed)}", (40, 80),
-                        cv2.FONT_HERSHEY_SIMPLEX, 2, (0, 0, 255), 4)
-        elif elapsed < 4.0:
-            # Capture window indicator
-            cv2.putText(frame, "Show your move!", (40, 80),
-                        cv2.FONT_HERSHEY_SIMPLEX, 1.5, (0, 255, 0), 3)
+        # ── Round flow: press 's' → countdown 3s → 1s capture → score ─────────────
+        if not game_start:
+            cv2.putText(frame, "Press 's' to Start Round", (40, 80),
+                        cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 255, 255), 3)
         else:
-            # Decide from votes
-            if len(gesture_buffer) > 0:
-                user_move = Counter(gesture_buffer).most_common(1)[0][0]
+            elapsed = time.time() - t0
+            if elapsed < 3.0:
+                # Countdown
+                cv2.putText(frame, f"Get Ready: {3 - int(elapsed)}", (40, 80),
+                            cv2.FONT_HERSHEY_SIMPLEX, 2, (0, 0, 255), 4)
+            elif elapsed < 4.0:
+                # Capture window indicator
+                cv2.putText(frame, "Show your move!", (40, 80),
+                            cv2.FONT_HERSHEY_SIMPLEX, 1.5, (0, 255, 0), 3)
             else:
-                user_move = "None"
+                # Decide from votes
+                if len(gesture_buffer) > 0:
+                    user_move = Counter(gesture_buffer).most_common(1)[0][0]
+                else:
+                    user_move = "None"
 
-            bot_move = random.choice(choices)
-            if user_move in choices:
-                result_text = decide_winner(user_move, bot_move)
-                if result_text == "You Win!":
-                    user_score += 1
-                elif result_text == "Hemant Wins!":
-                    hemant_score += 1
-            else:
-                result_text = "No valid move"
+                bot_move = random.choice(choices)
+                if user_move in choices:
+                    result_text = decide_winner(user_move, bot_move)
+                    if result_text == "You Win!":
+                        user_score += 1
+                    elif result_text == "Hemant Wins!":
+                        hemant_score += 1
+                else:
+                    result_text = "No valid move"
 
-            round_num += 1
-            game_start = False
+                round_num += 1
+                game_start = False
+                gesture_buffer.clear()
+
+        # ── Cool Dashboard (card on the right) ────────────────────────────────────
+        dash_x, dash_y, dash_w, dash_h = w - 380, 40, 340, 620
+        cv2.rectangle(frame, (dash_x, dash_y), (dash_x + dash_w, dash_y + dash_h), (45, 45, 45), -1)
+        cv2.rectangle(frame, (dash_x, dash_y), (dash_x + dash_w, dash_y + dash_h), (255, 255, 255), 2)
+
+        cv2.putText(frame, "GAME DASHBOARD", (dash_x + 24, dash_y + 48),
+                    cv2.FONT_HERSHEY_COMPLEX, 0.9, (0, 255, 255), 2)
+
+        cv2.putText(frame, f"Round: {round_num}", (dash_x + 24, dash_y + 110),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1, (220, 220, 220), 2)
+
+        # Scores
+        cv2.putText(frame, f"You: {user_score}", (dash_x + 24, dash_y + 170),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 220, 0), 3)
+        cv2.putText(frame, f"Hemant: {hemant_score}", (dash_x + 24, dash_y + 230),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 0, 220), 3)
+
+        # Status line
+        if user_score > hemant_score:
+            status, color = "You're Leading!", (0, 220, 0)
+        elif hemant_score > user_score:
+            status, color = "Hemant is Winning!", (0, 0, 220)
+        else:
+            status, color = "It's a Tie!", (0, 220, 220)
+        cv2.putText(frame, status, (dash_x + 24, dash_y + 290),
+                    cv2.FONT_HERSHEY_DUPLEX, 0.9, color, 2)
+
+        # Moves & last result
+        cv2.putText(frame, f"Your Move: {user_move}", (dash_x + 24, dash_y + 360),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
+        cv2.putText(frame, f"Hemant's Move: {bot_move}", (dash_x + 24, dash_y + 400),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
+        cv2.putText(frame, f"Result: {result_text}", (dash_x + 24, dash_y + 450),
+                    cv2.FONT_HERSHEY_TRIPLEX, 1, (0, 255, 0), 2)
+
+        # Controls hint
+        cv2.putText(frame, "Press 's' to start, 'q' to quit", (dash_x + 24, dash_y + dash_h - 24),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (200, 200, 200), 1)
+
+        # ── Show window ───────────────────────────────────────────────────────────
+        cv2.imshow("Rock Paper Scissors", frame)
+
+        key = cv2.waitKey(1) & 0xFF
+        if key in (ord('s'), ord('S')) and not game_start:
+            game_start = True
+            t0 = time.time()
+            user_move, bot_move, result_text = "None", "None", ""
             gesture_buffer.clear()
-
-    # ── Cool Dashboard (card on the right) ────────────────────────────────────
-    dash_x, dash_y, dash_w, dash_h = w - 380, 40, 340, 620
-    cv2.rectangle(frame, (dash_x, dash_y), (dash_x + dash_w, dash_y + dash_h), (45, 45, 45), -1)
-    cv2.rectangle(frame, (dash_x, dash_y), (dash_x + dash_w, dash_y + dash_h), (255, 255, 255), 2)
-
-    cv2.putText(frame, "GAME DASHBOARD", (dash_x + 24, dash_y + 48),
-                cv2.FONT_HERSHEY_COMPLEX, 0.9, (0, 255, 255), 2)
-
-    cv2.putText(frame, f"Round: {round_num}", (dash_x + 24, dash_y + 110),
-                cv2.FONT_HERSHEY_SIMPLEX, 1, (220, 220, 220), 2)
-
-    # Scores
-    cv2.putText(frame, f"You: {user_score}", (dash_x + 24, dash_y + 170),
-                cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 220, 0), 3)
-    cv2.putText(frame, f"Hemant: {hemant_score}", (dash_x + 24, dash_y + 230),
-                cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 0, 220), 3)
-
-    # Status line
-    if user_score > hemant_score:
-        status, color = "You're Leading!", (0, 220, 0)
-    elif hemant_score > user_score:
-        status, color = "Hemant is Winning!", (0, 0, 220)
-    else:
-        status, color = "It's a Tie!", (0, 220, 220)
-    cv2.putText(frame, status, (dash_x + 24, dash_y + 290),
-                cv2.FONT_HERSHEY_DUPLEX, 0.9, color, 2)
-
-    # Moves & last result
-    cv2.putText(frame, f"Your Move: {user_move}", (dash_x + 24, dash_y + 360),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
-    cv2.putText(frame, f"Hemant's Move: {bot_move}", (dash_x + 24, dash_y + 400),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
-    cv2.putText(frame, f"Result: {result_text}", (dash_x + 24, dash_y + 450),
-                cv2.FONT_HERSHEY_TRIPLEX, 1, (0, 255, 0), 2)
-
-    # Controls hint
-    cv2.putText(frame, "Press 's' to start, 'q' to quit", (dash_x + 24, dash_y + dash_h - 24),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (200, 200, 200), 1)
-
-    # ── Show window ───────────────────────────────────────────────────────────
-    cv2.imshow("Rock Paper Scissors", frame)
-
-    key = cv2.waitKey(1) & 0xFF
-    if key in (ord('s'), ord('S')) and not game_start:
-        game_start = True
-        t0 = time.time()
-        user_move, bot_move, result_text = "None", "None", ""
-        gesture_buffer.clear()
-    elif key in (ord('q'), ord('Q')):
-        break
-
-cap.release()
-hands.close()
-cv2.destroyAllWindows()
+        elif key in (ord('q'), ord('Q')):
+            break
+finally:
+    cap.release()
+    hands.close()
+    cv2.destroyAllWindows()
