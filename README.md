@@ -62,7 +62,7 @@ One round takes about 4 seconds from the keypress:
 Two details worth knowing:
 
 - The computer's move is drawn and shown on the dashboard even when your round ends with "No valid move" — it just doesn't score a point for either side.
-- Pressing `q` quits at any point, including mid-countdown or mid-capture; the camera is released and the window closes. The unfinished round is not scored.
+- Pressing `q` quits at any point, including mid-countdown or mid-capture; the camera is released and the window closes. The unfinished round is not scored. Closing the video window with its ✕ button quits the same way.
 
 ## How the vote is counted
 
@@ -105,7 +105,7 @@ python stonepapergame.py
 Controls:
 
 - `s` — start a round (uppercase `S` works too, e.g. with Caps Lock on)
-- `q` — quit (uppercase `Q` works too)
+- `q` — quit (uppercase `Q` works too; closing the video window with its ✕ button also quits)
 
 Show your hand clearly to the camera during the "Show your move!" window. Keep your hand steady and well lit for the best detection.
 
@@ -149,7 +149,7 @@ Video never leaves your machine. The script only reads frames from the webcam, p
 - **MediaPipe setup** — creates the `Hands` tracker (one hand, full model) and the landmark drawing utility.
 - **`classify_gesture(landmarks, handed_label)`** — turns one hand's 21 landmarks into `"Rock"`, `"Paper"`, `"Scissors"` or `None`. Finger tests compare each fingertip landmark (8, 12, 16, 20) against its middle joint (6, 10, 14, 18); the thumb test compares landmarks 4 and 3 sideways, flipping direction for left vs right hands.
 - **`decide_winner(user, bot)`** — returns `"Tie"`, `"You Win!"` or `"Hemant Wins!"` from the two moves.
-- **Main loop** — reads a frame, mirrors it, converts BGR to RGB for MediaPipe, draws the landmarks, collects gesture votes during the capture window, runs the countdown/capture/scoring flow, draws the dashboard card, then polls the keyboard with `cv2.waitKey(1)` for `s`/`S` and `q`/`Q`.
+- **Main loop** — reads a frame, mirrors it, converts BGR to RGB for MediaPipe, draws the landmarks, collects gesture votes during the capture window, runs the countdown/capture/scoring flow, draws the dashboard card, then polls the keyboard with `cv2.waitKey(1)` for `s`/`S` and `q`/`Q` and checks the window is still visible, so closing it with the ✕ button quits too.
 - **Cleanup** — the main loop runs inside `try`/`finally`, so the camera is released, MediaPipe is closed and the OpenCV windows are destroyed however the game ends: pressing `q`, the camera feed dropping, an error, or Ctrl+C in the terminal.
 
 ## Project structure

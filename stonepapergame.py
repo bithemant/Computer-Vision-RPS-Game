@@ -197,6 +197,11 @@ try:
         cv2.imshow("Rock Paper Scissors", frame)
 
         key = cv2.waitKey(1) & 0xFF
+        # Clicking the window's close button does not stop the loop on its
+        # own -- the next imshow would just recreate the window -- so quit
+        # when the window is no longer visible.
+        if cv2.getWindowProperty("Rock Paper Scissors", cv2.WND_PROP_VISIBLE) < 1:
+            break
         if key in (ord('s'), ord('S')) and not game_start:
             game_start = True
             t0 = time.time()
