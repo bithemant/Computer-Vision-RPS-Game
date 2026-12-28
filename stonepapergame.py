@@ -1,6 +1,7 @@
 import cv2
 import mediapipe as mp
 import random
+import sys
 import time
 from collections import deque, Counter
 
@@ -91,6 +92,14 @@ try:
     while True:
         ok, frame = cap.read()
         if not ok:
+            # A dropped feed (webcam unplugged or taken by another app)
+            # ends the game; say so in the terminal instead of exiting
+            # silently, so it does not look like a crash or a quit key.
+            print(
+                "Camera feed lost. Check the webcam connection, close "
+                "other apps using it, and run the game again.",
+                file=sys.stderr,
+            )
             break
 
         frame = cv2.flip(frame, 1)
