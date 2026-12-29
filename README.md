@@ -128,7 +128,7 @@ Everything tunable lives in `stonepapergame.py` — there is no separate config 
 - Hand not detected — MediaPipe tracks one hand at a time. Keep a single hand fully in frame, steady and well lit.
 - Wrong gesture — the thumb check flips between left and right hands, so either hand works. For Paper, spread all five digits; for Rock, fold them all in; for Scissors, only index and middle out.
 - `s`/`q` keys do nothing — the game reads keys with `cv2.waitKey(1)`, so they only register while the "Rock Paper Scissors" window is focused. Click the video window first, then press `s` to start a round or `q` to quit.
-- Dashboard cut off at the bottom or side — the dashboard card is drawn at a fixed size (340×620 px, starting 40 px from the top and right edges), sized for the requested 1280×720 feed. `cap.set` only requests that resolution: if your camera actually returns a smaller frame (for example 640×480), the card's lower rows, including the controls hint, fall outside the frame. Use a camera mode that gives at least 1280×720, or shrink `dash_w`/`dash_h` in `stonepapergame.py` to fit your frame.
+- Dashboard looks small — `cap.set` only requests 1280×720, so if your camera actually returns a smaller frame (for example 640×480), the dashboard card scales itself down to fit that frame instead of being cut off at the bottom or side. At 1280×720 or larger it is drawn at its full 340×620 px size; use a camera mode that gives at least 1280×720 for the full-size card.
 
 ## Privacy
 

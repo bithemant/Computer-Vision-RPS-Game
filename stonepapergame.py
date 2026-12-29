@@ -163,22 +163,30 @@ try:
                 game_start = False
                 gesture_buffer.clear()
 
-        # ── Cool Dashboard (card on the right) ────────────────────────────────────
-        dash_x, dash_y, dash_w, dash_h = w - 380, 40, 340, 620
+        # ── Cool Dashboard (card on the right) ────────────────────────────────
+        # cap.set only requests 1280x720; a camera that returns a smaller
+        # frame (e.g. 640x480) would cut the fixed-size card off at the
+        # bottom and side, so scale the whole card (position, text offsets
+        # and font sizes) down to fit the frame actually received. At
+        # 1280x720 or larger the scale is 1 and the card is unchanged.
+        dash_scale = min(1.0, w / 1280, h / 720)
+        def d(value):
+            return int(value * dash_scale)
+        dash_x, dash_y, dash_w, dash_h = w - d(380), d(40), d(340), d(620)
         cv2.rectangle(frame, (dash_x, dash_y), (dash_x + dash_w, dash_y + dash_h), (45, 45, 45), -1)
-        cv2.rectangle(frame, (dash_x, dash_y), (dash_x + dash_w, dash_y + dash_h), (255, 255, 255), 2)
+        cv2.rectangle(frame, (dash_x, dash_y), (dash_x + dash_w, dash_y + dash_h), (255, 255, 255), max(1, d(2)))
 
-        cv2.putText(frame, "GAME DASHBOARD", (dash_x + 24, dash_y + 48),
-                    cv2.FONT_HERSHEY_COMPLEX, 0.9, (0, 255, 255), 2)
+        cv2.putText(frame, "GAME DASHBOARD", (dash_x + d(24), dash_y + d(48)),
+                    cv2.FONT_HERSHEY_COMPLEX, 0.9 * dash_scale, (0, 255, 255), max(1, d(2)))
 
-        cv2.putText(frame, f"Round: {round_num}", (dash_x + 24, dash_y + 110),
-                    cv2.FONT_HERSHEY_SIMPLEX, 1, (220, 220, 220), 2)
+        cv2.putText(frame, f"Round: {round_num}", (dash_x + d(24), dash_y + d(110)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1 * dash_scale, (220, 220, 220), max(1, d(2)))
 
         # Scores
-        cv2.putText(frame, f"You: {user_score}", (dash_x + 24, dash_y + 170),
-                    cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 220, 0), 3)
-        cv2.putText(frame, f"Hemant: {hemant_score}", (dash_x + 24, dash_y + 230),
-                    cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 0, 220), 3)
+        cv2.putText(frame, f"You: {user_score}", (dash_x + d(24), dash_y + d(170)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1.2 * dash_scale, (0, 220, 0), max(1, d(3)))
+        cv2.putText(frame, f"Hemant: {hemant_score}", (dash_x + d(24), dash_y + d(230)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 1.2 * dash_scale, (0, 0, 220), max(1, d(3)))
 
         # Status line
         if user_score > hemant_score:
@@ -187,20 +195,20 @@ try:
             status, color = "Hemant is Winning!", (0, 0, 220)
         else:
             status, color = "It's a Tie!", (0, 220, 220)
-        cv2.putText(frame, status, (dash_x + 24, dash_y + 290),
-                    cv2.FONT_HERSHEY_DUPLEX, 0.9, color, 2)
+        cv2.putText(frame, status, (dash_x + d(24), dash_y + d(290)),
+                    cv2.FONT_HERSHEY_DUPLEX, 0.9 * dash_scale, color, max(1, d(2)))
 
         # Moves & last result
-        cv2.putText(frame, f"Your Move: {user_move}", (dash_x + 24, dash_y + 360),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
-        cv2.putText(frame, f"Hemant's Move: {bot_move}", (dash_x + 24, dash_y + 400),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
-        cv2.putText(frame, f"Result: {result_text}", (dash_x + 24, dash_y + 450),
-                    cv2.FONT_HERSHEY_TRIPLEX, 1, (0, 255, 0), 2)
+        cv2.putText(frame, f"Your Move: {user_move}", (dash_x + d(24), dash_y + d(360)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.9 * dash_scale, (255, 255, 255), max(1, d(2)))
+        cv2.putText(frame, f"Hemant's Move: {bot_move}", (dash_x + d(24), dash_y + d(400)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.9 * dash_scale, (255, 255, 255), max(1, d(2)))
+        cv2.putText(frame, f"Result: {result_text}", (dash_x + d(24), dash_y + d(450)),
+                    cv2.FONT_HERSHEY_TRIPLEX, 1 * dash_scale, (0, 255, 0), max(1, d(2)))
 
         # Controls hint
-        cv2.putText(frame, "Press 's' to start, 'q' to quit", (dash_x + 24, dash_y + dash_h - 24),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (200, 200, 200), 1)
+        cv2.putText(frame, "Press 's' to start, 'q' to quit", (dash_x + d(24), dash_y + dash_h - d(24)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6 * dash_scale, (200, 200, 200), 1)
 
         # ── Show window ───────────────────────────────────────────────────────────
         cv2.imshow("Rock Paper Scissors", frame)
