@@ -105,6 +105,15 @@ try:
         frame = cv2.flip(frame, 1)
         h, w, _ = frame.shape
 
+        # cap.set only requests 1280x720; a camera that returns a smaller
+        # frame (e.g. 640x480) would make the fixed-size prompts and
+        # dashboard card overflow it, so scale all on-screen text down to
+        # fit the frame actually received. At 1280x720 or larger the
+        # scale is 1 and everything is drawn unchanged.
+        dash_scale = min(1.0, w / 1280, h / 720)
+        def d(value):
+            return int(value * dash_scale)
+
         # ── Hand tracking ─────────────────────────────────────────────────────────
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         results = hands.process(rgb)
@@ -130,18 +139,21 @@ try:
 
         # ── Round flow: press 's' → countdown 3s → 1s capture → score ─────────────
         if not game_start:
-            cv2.putText(frame, "Press 's' to Start Round", (40, 80),
-                        cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 255, 255), 3)
+            cv2.putText(frame, "Press 's' to Start Round", (d(40), d(80)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 1.2 * dash_scale,
+                        (0, 255, 255), max(1, d(3)))
         else:
             elapsed = time.time() - t0
             if elapsed < 3.0:
                 # Countdown
-                cv2.putText(frame, f"Get Ready: {3 - int(elapsed)}", (40, 80),
-                            cv2.FONT_HERSHEY_SIMPLEX, 2, (0, 0, 255), 4)
+                cv2.putText(frame, f"Get Ready: {3 - int(elapsed)}", (d(40), d(80)),
+                            cv2.FONT_HERSHEY_SIMPLEX, 2 * dash_scale,
+                            (0, 0, 255), max(1, d(4)))
             elif elapsed < 4.0:
                 # Capture window indicator
-                cv2.putText(frame, "Show your move!", (40, 80),
-                            cv2.FONT_HERSHEY_SIMPLEX, 1.5, (0, 255, 0), 3)
+                cv2.putText(frame, "Show your move!", (d(40), d(80)),
+                            cv2.FONT_HERSHEY_SIMPLEX, 1.5 * dash_scale,
+                            (0, 255, 0), max(1, d(3)))
             else:
                 # Decide from votes
                 if len(gesture_buffer) > 0:
@@ -164,14 +176,8 @@ try:
                 gesture_buffer.clear()
 
         # ── Cool Dashboard (card on the right) ────────────────────────────────
-        # cap.set only requests 1280x720; a camera that returns a smaller
-        # frame (e.g. 640x480) would cut the fixed-size card off at the
-        # bottom and side, so scale the whole card (position, text offsets
-        # and font sizes) down to fit the frame actually received. At
-        # 1280x720 or larger the scale is 1 and the card is unchanged.
-        dash_scale = min(1.0, w / 1280, h / 720)
-        def d(value):
-            return int(value * dash_scale)
+        # Uses the same dash_scale as the prompts above, so the whole card
+        # (position, text offsets and font sizes) fits smaller frames too.
         dash_x, dash_y, dash_w, dash_h = w - d(380), d(40), d(340), d(620)
         cv2.rectangle(frame, (dash_x, dash_y), (dash_x + dash_w, dash_y + dash_h), (45, 45, 45), -1)
         cv2.rectangle(frame, (dash_x, dash_y), (dash_x + dash_w, dash_y + dash_h), (255, 255, 255), max(1, d(2)))
