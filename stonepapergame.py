@@ -33,9 +33,15 @@ def classify_gesture(landmarks, handed_label):
     handed_label: 'Left' or 'Right' from mediapipe
     returns: 'Rock' | 'Paper' | 'Scissors' | None
     """
-    # Finger open test: tip.y < pip.y (image origin is top-left)
+    # Finger open test: an extended fingertip sits farther from the wrist
+    # (landmark 0) than its middle joint, a folded one curls back closer.
+    # Comparing distances instead of tip.y < pip.y keeps the test working
+    # when the hand is tilted sideways instead of pointing straight up.
+    wrist = landmarks[0]
     def finger_open(tip, pip):
-        return landmarks[tip].y < landmarks[pip].y
+        tip_dist = (landmarks[tip].x - wrist.x) ** 2 + (landmarks[tip].y - wrist.y) ** 2
+        pip_dist = (landmarks[pip].x - wrist.x) ** 2 + (landmarks[pip].y - wrist.y) ** 2
+        return tip_dist > pip_dist
 
     # Thumb open test depends on handedness: compare x positions
     # In the displayed (flipped) image:

@@ -19,13 +19,13 @@ The game opens your webcam, tracks your hand with MediaPipe, and reads your Rock
 ## How it works
 
 - **Hand tracking:** MediaPipe Hands follows one hand at a time (detection and tracking confidence 0.6) and draws its landmarks on the mirrored video feed.
-- **Reading a gesture:** a finger counts as open when its fingertip sits above its middle joint; the thumb is judged by its sideways position, which flips between left and right hands. Rock is a closed fist, Paper is all five digits open, Scissors is index and middle open with the rest closed — any other pose counts as no gesture.
+- **Reading a gesture:** a finger counts as open when its fingertip sits farther from the wrist than its middle joint, so a tilted hand still reads correctly; the thumb is judged by its sideways position, which flips between left and right hands. Rock is a closed fist, Paper is all five digits open, Scissors is index and middle open with the rest closed — any other pose counts as no gesture.
 - **A round:** press `s` and a 3-second countdown runs, then a 1-second "Show your move!" window opens. Every frame in that window votes for the gesture it sees, and the most-voted gesture is your move (a 30-frame buffer, about 1 second at 30 FPS). If no gesture was recognised, the round ends with "No valid move" and no point is given.
 - **Scoring:** the computer picks its move at random; the win rules, ties and 'No valid move' are covered in [Scoring](#scoring) below. Scores are shown as You vs Hemant on the dashboard card at the right of the video feed, along with the round number, both moves, the last result and who is leading.
 
 ## Gestures
 
-Each gesture is recognised from the exact open/closed pattern of your five digits. A finger counts as open when its fingertip sits above its middle joint; the thumb counts as open by its sideways position (which flips between left and right hands).
+Each gesture is recognised from the exact open/closed pattern of your five digits. A finger counts as open when its fingertip sits farther from the wrist than its middle joint (a folded finger curls back closer); the thumb counts as open by its sideways position (which flips between left and right hands).
 
 | Gesture | Thumb | Index | Middle | Ring | Pinky |
 | ------- | ----- | ----- | ------ | ---- | ----- |
@@ -37,7 +37,7 @@ Any other combination is not a gesture — the frame casts no vote, and if no ge
 
 ## Tips for reliable detection
 
-- **Keep your hand upright, fingers pointing up.** A finger only counts as open when its fingertip is above its middle joint in the image, so a hand turned sideways or pointing down can read as closed fingers even when they are spread.
+- **A tilted hand is fine for the fingers.** A finger counts as open when its fingertip is farther from the wrist than its middle joint, not by height in the image, so fingers pointing sideways still register. The thumb is still judged sideways (see below), so keep the hand roughly upright for Paper, where the thumb has to stick out to the side.
 - **Commit to one gesture for the whole capture window.** Every recognised frame votes and the most-voted gesture wins, so switching gestures halfway through the 1-second window leaves your first gesture with votes that the second one may not outnumber.
 - **Spread or fold the thumb deliberately.** The thumb is judged by its sideways position, not by height: tuck it across your palm for Rock and Scissors, and stick it out to the side for Paper.
 
@@ -147,7 +147,7 @@ Video never leaves your machine. The script only reads frames from the webcam, p
 `stonepapergame.py` is a single script, organised top to bottom:
 
 - **MediaPipe setup** — creates the `Hands` tracker (one hand, full model) and the landmark drawing utility.
-- **`classify_gesture(landmarks, handed_label)`** — turns one hand's 21 landmarks into `"Rock"`, `"Paper"`, `"Scissors"` or `None`. Finger tests compare each fingertip landmark (8, 12, 16, 20) against its middle joint (6, 10, 14, 18); the thumb test compares landmarks 4 and 3 sideways, flipping direction for left vs right hands.
+- **`classify_gesture(landmarks, handed_label)`** — turns one hand's 21 landmarks into `"Rock"`, `"Paper"`, `"Scissors"` or `None`. Finger tests compare each fingertip landmark's (8, 12, 16, 20) distance from the wrist (landmark 0) against its middle joint's (6, 10, 14, 18); the thumb test compares landmarks 4 and 3 sideways, flipping direction for left vs right hands.
 - **`decide_winner(user, bot)`** — returns `"Tie"`, `"You Win!"` or `"Hemant Wins!"` from the two moves.
 - **Main loop** — reads a frame, mirrors it, converts BGR to RGB for MediaPipe, draws the landmarks, collects gesture votes during the capture window, runs the countdown/capture/scoring flow, draws the dashboard card, then polls the keyboard with `cv2.waitKey(1)` for `s`/`S` and `q`/`Q` and checks the window is still visible, so closing it with the ✕ button quits too.
 - **Cleanup** — the main loop runs inside `try`/`finally`, so the camera is released, MediaPipe is closed and the OpenCV windows are destroyed however the game ends: pressing `q`, the camera feed dropping, an error, or Ctrl+C in the terminal.
